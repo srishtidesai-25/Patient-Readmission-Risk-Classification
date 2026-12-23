@@ -1,0 +1,13 @@
+.DS_Store
+Thumbs.db
+.ipynb_checkpoints/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+clinical_model_bundle.json
+calibrated_hgb_pipeline.joblib
+# Raw dataset is downloaded by the notebook; do not commit it.
+diabetic_data.csv
+dataset_diabetes.zip

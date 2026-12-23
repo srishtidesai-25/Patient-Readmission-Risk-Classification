@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Patient Readmission Risk Predictor — ML Project</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">+</div>
+        <div>
+          <h1>Patient Readmission Predictor</h1>
+          <p class="subtitle">Supervised ML Project • UCI Diabetes 130-US Hospitals Dataset</p>
+        </div>
+      </div>
+
+      <div class="sync-controls">
+        
+        <span id="sync-status-pill" class="status-pill status-demo">Demo Mode</span>
+        <label class="btn btn-secondary" for="bundle-upload">
+          Upload Colab JSON
+          <input type="file" id="bundle-upload" accept=".json,application/json" hidden />
+        </label>
+        <button id="reset-bundle-btn" class="btn btn-ghost" type="button" hidden>Reset Demo</button>
+      </div>
+    </div>
+
+    <nav class="nav-bar" aria-label="Main sections">
+      <div class="container nav-tabs" role="tablist">
+        <button class="nav-tab active" data-tab="predict" role="tab" aria-selected="true">1. Patient Predictor</button>
+        <button class="nav-tab" data-tab="dataset" role="tab" aria-selected="false">2. Dataset &amp; Cleaning</button>
+        <button class="nav-tab" data-tab="results" role="tab" aria-selected="false">3. Results &amp; Calibration</button>
+        <button class="nav-tab" data-tab="features" role="tab" aria-selected="false">4. Features &amp; Ethics</button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container main-content">
+    <div id="mode-banner" class="banner banner-info">
+      <strong>Status:</strong>
+      <span id="banner-source-text">Showing built-in demo data. Run <code>patient_risk_classification_colab.ipynb</code> in Google Colab and click <strong>Upload Colab JSON</strong> to load your own run.</span>
+    </div>
+
+    <!-- TAB 1: PREDICTOR -->
+    <section id="tab-predict" class="tab-panel active">
+      <div class="grid-2-asym">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Enter Patient Details</h2>
+              <p class="muted">Fill in the form or click a sample button to test a patient record.</p>
+            </div>
+            <div class="preset-group">
+              <button type="button" class="btn btn-sm btn-low" data-preset="low">Low Risk Sample</button>
+              <button type="button" class="btn btn-sm btn-mod" data-preset="moderate">Moderate Risk Sample</button>
+              <button type="button" class="btn btn-sm btn-high" data-preset="high">High Risk Sample</button>
+            </div>
+          </div>
+
+          <form id="patient-form" class="patient-form">
+            <fieldset>
+              <legend>Patient Info &amp; Hospital Stay</legend>
+              <div class="form-grid">
+                <label>Age Group
+                  <select name="age">
+                    <option value="[30-40)">[30-40)</option>
+                    <option value="[40-50)">[40-50)</option>
+                    <option value="[50-60)">[50-60)</option>
+                    <option value="[60-70)">[60-70)</option>
+                    <option value="[70-80)" selected>[70-80)</option>
+                    <option value="[80-90)">[80-90)</option>
+                  </select>
+                </label>
+                <label>Gender
+                  <select name="gender">
+                    <option value="Female">Female</option>
+                    <option value="Male">Male</option>
+                  </select>
+                </label>
+                <label>Race
+                  <select name="race">
+                    <option value="Caucasian">Caucasian</option>
+                    <option value="AfricanAmerican">AfricanAmerican</option>
+                    <option value="Hispanic">Hispanic</option>
+                    <option value="Asian">Asian</option>
+                    <option value="Other">Other</option>
+                    <option value="Missing">Missing</option>
+                  </select>
+                </label>
+                <label>Days in Hospital
+                  <input type="number" name="time_in_hospital" min="1" max="14" value="4" />
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>Medical History (Numerical)</legend>
+              <div class="form-grid">
+                <label>Prior Inpatient Visits
+                  <input type="number" name="number_inpatient" min="0" max="20" value="0" />
+                </label>
+                <label>Prior Emergency Visits
+                  <input type="number" name="number_emergency" min="0" max="20" value="0" />
+                </label>
+                <label>Prior Outpatient Visits
+                  <input type="number" name="number_outpatient" min="0" max="30" value="0" />
+                </label>
+                <label>Number of Diagnoses
+                  <input type="number" name="number_diagnoses" min="1" max="16" value="7" />
+                </label>
+                <label>Lab Procedures
+                  <input type="number" name="num_lab_procedures" min="1" max="132" value="43" />
+                </label>
+                <label>Other Procedures
+                  <input type="number" name="num_procedures" min="0" max="6" value="1" />
+                </label>
+                <label>Number of Medications
+                  <input type="number" name="num_medications" min="1" max="81" value="15" />
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>Labs, Discharge &amp; Medication (Categorical)</legend>
+              <div class="form-grid">
+                <label>Discharge Type
+                  <select name="discharge_disposition_id">
+                    <option value="1">1 — Home</option>
+                    <option value="6">6 — Home Health Care</option>
+                    <option value="3">3 — Nursing / Rehab (SNF)</option>
+                    <option value="2">2 — Another Hospital</option>
+                  </select>
+                </label>
+                <label>Admission Type
+                  <select name="admission_type_id">
+                    <option value="1">1 — Emergency</option>
+                    <option value="2">2 — Urgent</option>
+                    <option value="3">3 — Elective</option>
+                  </select>
+                </label>
+                <label>A1C Lab Result
+                  <select name="A1Cresult">
+                    <option value="Not_Tested">Not_Tested</option>
+                    <option value="Norm">Norm</option>
+                    <option value=">7">&gt;7</option>
+                    <option value=">8">&gt;8</option>
+                  </select>
+                </label>
+                <label>Glucose Serum
+                  <select name="max_glu_serum">
+                    <option value="Not_Tested">Not_Tested</option>
+                    <option value="Norm">Norm</option>
+                    <option value=">200">&gt;200</option>
+                    <option value=">300">&gt;300</option>
+                  </select>
+                </label>
+                <label>Insulin
+                  <select name="insulin">
+                    <option value="No">No</option>
+                    <option value="Steady">Steady</option>
+                    <option value="Up">Up</option>
+                    <option value="Down">Down</option>
+                  </select>
+                </label>
+                <label>Medication Changed
+                  <select name="change">
+                    <option value="No">No</option>
+                    <option value="Ch">Ch (Yes)</option>
+                  </select>
+                </label>
+                <label>Diabetes Med Prescribed
+                  <select name="diabetesMed">
+                    <option value="Yes">Yes</option>
+                    <option value="No">No</option>
+                  </select>
+                </label>
+              </div>
+            </fieldset>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Predict Risk</button>
+              <span class="muted small">Updates automatically when values change.</span>
+            </div>
+          </form>
+        </div>
+
+        <div class="stack">
+          <div class="card">
+            <div class="card-header">
+              <h2>Prediction Result</h2>
+              <span class="chip">3-Class Classifier</span>
+            </div>
+            <div class="pred-top">
+              <div>
+                <span class="muted small">Predicted Category</span>
+                <div id="pred-class-badge" class="class-badge">—</div>
+              </div>
+              <div>
+                <span class="muted small">Risk Level</span>
+                <div id="pred-triage-tier" class="triage-pill">—</div>
+              </div>
+            </div>
+            <p id="pred-action-text" class="action-note"></p>
+
+            <div class="prob-bars">
+              <div class="prob-row">
+                <div class="prob-label"><span><strong>NO</strong> (Not Readmitted)</span><span id="prob-no-val">0%</span></div>
+                <div class="bar-track"><div id="prob-no-bar" class="bar-fill bar-no"></div></div>
+              </div>
+              <div class="prob-row">
+                <div class="prob-label"><span><strong>&gt;30</strong> (After 30 Days)</span><span id="prob-gt30-val">0%</span></div>
+                <div class="bar-track"><div id="prob-gt30-bar" class="bar-fill bar-gt30"></div></div>
+              </div>
+              <div class="prob-row">
+                <div class="prob-label"><span><strong>&lt;30</strong> (Within 30 Days)</span><span id="prob-lt30-val">0%</span></div>
+                <div class="bar-track"><div id="prob-lt30-bar" class="bar-fill bar-lt30"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Sample Patient Records Comparison</h3>
+            <p class="muted small" style="margin-bottom:10px;">Side-by-side predictions for three example patient profiles.</p>
+            <div class="table-wrap">
+              <table id="sample-records-table" class="data-table"></table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: DATASET & CLEANING -->
+    <section id="tab-dataset" class="tab-panel">
+      <div class="kpi-grid" id="dataset-kpis"></div>
+      <div class="grid-2 mt-24">
+        <div class="card">
+          <h2>Target Categories (<code>readmitted</code>)</h2>
+          <p class="muted">Patients are grouped into 3 classes after removing deceased/hospice records and keeping 1 encounter per patient.</p>
+          <canvas id="class-dist-chart" height="220"></canvas>
+        </div>
+        <div class="card">
+          <h2>Preprocessing Steps</h2>
+          <div class="pipeline-steps">
+            <div class="pipe-step"><span class="step-num">1</span><div><strong>Clean &amp; Deduplicate</strong><p>Replace <code>?</code> with <code>NaN</code>, remove expired/hospice discharges, and keep one encounter per <code>patient_nbr</code> so there is no data leakage.</p></div></div>
+            <div class="pipe-step"><span class="step-num">2</span><div><strong>Numerical Features (8)</strong><p>Fill missing values with the median and scale with <code>StandardScaler</code>.</p></div></div>
+            <div class="pipe-step"><span class="step-num">3</span><div><strong>Categorical Features (10)</strong><p>Fill missing values with <code>"Missing"</code> and convert text categories into binary columns using <code>OneHotEncoder</code>.</p></div></div>
+            <div class="pipe-step"><span class="step-num">4</span><div><strong>Train / Test Split</strong><p>80% training and 20% testing using stratified sampling (<code>random_state=42</code>).</p></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: RESULTS & CALIBRATION -->
+    <section id="tab-results" class="tab-panel">
+      <div class="card">
+        <h2>Model Comparison (Baseline vs. Classifiers)</h2>
+        <p class="muted" style="margin-bottom:12px;">Dummy Classifier always predicts the majority class (<code>NO</code>). Logistic Regression and Random Forest learn patterns from patient features.</p>
+        <div class="table-wrap">
+          <table id="model-comparison-table" class="data-table"></table>
+        </div>
+      </div>
+
+      <div class="grid-2 mt-24">
+        <div class="card">
+          <h2>Random Forest Confusion Matrix</h2>
+          <p class="muted small">Shows actual vs. predicted counts for each class.</p>
+          <div id="confusion-matrix-grid"></div>
+        </div>
+        <div class="card">
+          <h2>Calibration Curve (Class <code>&lt;30</code>)</h2>
+          <p class="muted small">Checks if predicted probabilities match actual 30-day readmission rates.</p>
+          <canvas id="calib-chart" height="250"></canvas>
+        </div>
+      </div>
+
+      <div class="card mt-24">
+        <h2>Class-Wise Performance (Random Forest)</h2>
+        <div class="table-wrap">
+          <table id="class-report-table" class="data-table"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: FEATURES & ETHICS -->
+    <section id="tab-features" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Top 10 Most Influential Features</h2>
+          <p class="muted">Extracted from Random Forest <code>feature_importances_</code>.</p>
+          <canvas id="perm-chart" height="340"></canvas>
+        </div>
+        <div class="card gov-card">
+          <h2>Data Limitations, Bias &amp; Privacy</h2>
+          <ul>
+            <li><strong>Data Limitations:</strong> Records are from 1999–2008 (older clinical practices), many lab tests are marked <code>Not_Tested</code>, and readmissions to outside hospitals are not tracked.</li>
+            <li><strong>Bias &amp; Imbalance:</strong> The <code>&lt;30</code> class is much smaller (~9–11%), so raw accuracy alone can be misleading. Prior inpatient visits can also reflect healthcare access differences across groups.</li>
+            <li><strong>Privacy &amp; Safe Use:</strong> Patient names, dates, and addresses are removed (de-identified), and ages are grouped into 10-year brackets. This tool is only for educational decision support, not standalone medical decisions.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      Patient Readmission Risk Classification • Student ML Project (Educational Prototype)
+    </div>
+  </footer>
+
+  <script src="default_bundle.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
