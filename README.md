@@ -134,15 +134,11 @@ The frontend is designed to demonstrate the project's classification workflow in
 Patient-Readmission-Risk-Classification/
 │
 ├── README.md
-│
-└── patient-readmission-risk-classification-repo/
-    │
-    ├── patient_risk_classification_colab.ipynb
-    │
-    ├── index.html
-    ├── styles.css
-    │
-    └── Supporting JSON model bundle(s)
+├── patient_risk_classification_colab.ipynb
+├── index.html
+├── styles.css
+├── clinical_model_bundle.json
+└── Supporting project files
 ```
 
 ## 10. How to Run the Project
