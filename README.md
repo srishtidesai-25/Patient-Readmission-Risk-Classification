@@ -1,110 +1,185 @@
 # Patient Readmission Risk Classification Using Machine Learning
 
-**Student ML project | 5th Semester, Section B | Academic Year 2026–2027**
+A supervised machine learning project that analyses hospital patient encounter data and classifies patient readmission outcomes into three categories: No Readmission, Readmission Within 30 Days, and Readmission After 30 Days.
 
-**Students**
-- Srishti Desai — 1DT24EC104
-- Supriya Pandey — 1DT24EC107
+---
 
-**Project Guide:** Dr. Vignesh T
+## 1. Project Overview
 
-## Overview
+Hospital readmissions are an important concern in healthcare, as they can indicate complications, recurring health conditions, or challenges in post-discharge care.
 
-This project demonstrates a supervised machine-learning workflow that classifies a hospital encounter into one of three readmission categories using the UCI Diabetes 130-US Hospitals dataset (1999–2008):
+This project explores the application of supervised machine learning techniques to historical hospital encounter data to classify patient readmission outcomes.
 
-- `NO` — not readmitted
-- `>30` — readmitted after 30 days
-- `<30` — readmitted within 30 days
+The project uses the **Diabetes 130-US Hospitals dataset (1999–2008)** and compares three machine learning models to study their classification performance.
 
-The student notebook compares a Dummy Classifier baseline, Logistic Regression and Random Forest. It includes data cleaning, feature selection, preprocessing, an 80:20 stratified train/test split, model evaluation, feature importance, calibration analysis and export of a JSON model bundle.
+The project also includes a browser-based interface to demonstrate patient input and prediction functionality.
 
-The repository also contains a browser-based patient prediction demonstration.
+## 2. Project Objectives
 
-> **Educational-use disclaimer:** This is an academic prototype, not a clinically validated medical device. Do not use it to diagnose, triage, discharge or make treatment decisions. Its dataset is historical, and the supplied Random Forest run did not correctly identify any `<30` test cases. Predictions must not be interpreted as medical advice.
+- Understand and preprocess real-world healthcare data.
+- Identify relevant numerical and categorical features.
+- Handle missing values and prepare data for machine learning.
+- Implement and compare multiple classification algorithms.
+- Evaluate model performance using appropriate classification metrics.
+- Develop a browser-based interface for demonstrating predictions.
+- Analyse the limitations of machine learning in an imbalanced healthcare dataset.
 
-## Repository structure
+## 3. Dataset
+
+**Dataset:** Diabetes 130-US Hospitals for Years 1999–2008
+
+**Source:** UCI Machine Learning Repository
+
+**Dataset link:** https://archive.ics.uci.edu/dataset/296/diabetes+130-us+hospitals+for+years+1999-2008
+
+The dataset contains historical hospital encounter records of diabetic patients collected from multiple US hospitals.
+
+The target variable, `readmitted`, represents three possible outcomes:
+
+| Class | Description |
+|---|---|
+| NO | Patient was not readmitted |
+| >30 | Patient was readmitted after 30 days |
+| <30 | Patient was readmitted within 30 days |
+
+The dataset undergoes preprocessing, including data cleaning and removal of selected records, before being used for model development.
+
+## 4. Technologies and Tools
+
+| Category | Technologies |
+|---|---|
+| Programming Language | Python |
+| Development Environment | Google Colab, Jupyter Notebook |
+| Data Processing | Pandas, NumPy |
+| Data Visualization | Matplotlib, Seaborn |
+| Machine Learning | Scikit-learn |
+| Frontend Development | HTML, CSS, JavaScript |
+
+## 5. Machine Learning Models
+
+Three classification approaches are implemented and compared.
+
+**1. Dummy Classifier**
+
+Used as a baseline model to establish a reference performance level. It provides predictions using a simple strategy without learning meaningful relationships between patient features and outcomes.
+
+**2. Logistic Regression**
+
+A supervised classification algorithm used to estimate the probability of a patient encounter belonging to one of the three readmission categories.
+
+**3. Random Forest Classifier**
+
+An ensemble learning algorithm that combines predictions from multiple decision trees to perform classification.
+
+## 6. Project Workflow
+
+1. Load and explore the hospital encounter dataset.
+2. Perform data cleaning and remove selected records.
+3. Prepare the target variable and select relevant features.
+4. Separate numerical and categorical features.
+5. Handle missing values through imputation.
+6. Apply feature scaling and categorical encoding.
+7. Divide the dataset into training and testing sets using an 80:20 split.
+8. Train the Dummy Classifier, Logistic Regression and Random Forest models.
+9. Evaluate the trained models using classification metrics.
+10. Analyse model performance through visualizations and class-wise evaluation.
+11. Export the model-related information into a JSON bundle.
+12. Develop a browser-based interface to demonstrate the prediction workflow.
+
+## 7. Model Evaluation and Results
+
+The models were evaluated on a test set containing **13,998 records**.
+
+The following metrics were considered:
+
+- Accuracy
+- Macro F1-score
+- ROC-AUC (One-vs-Rest)
+- Class-wise precision, recall and F1-score
+- Confusion matrix
+
+### Performance Comparison
+
+| Model | Accuracy | Macro F1-score | ROC-AUC (OvR) |
+|---|---:|---:|---:|
+| Dummy Classifier | 0.5927 | 0.2481 | 0.5000 |
+| Logistic Regression | 0.6043 | 0.3228 | 0.6332 |
+| Random Forest | 0.6045 | 0.3105 | 0.6442 |
+
+### Observations
+
+- Random Forest achieved the highest accuracy and ROC-AUC among the three models.
+- Logistic Regression achieved the highest Macro F1-score.
+- Random Forest did not correctly identify any test records belonging to the `<30` class in this evaluation.
+- The results demonstrate the importance of evaluating individual class performance rather than relying exclusively on accuracy.
+
+The performance differences also highlight the challenges associated with imbalanced classification problems.
+
+## 8. Browser-Based Interface
+
+A frontend interface was developed using HTML, CSS and JavaScript.
+
+The interface provides:
+- A structured form for entering patient-related information.
+- A browser-based prediction demonstration.
+- Presentation of the predicted readmission category.
+
+The project includes a JSON model bundle containing exported model-related information used by the interface.
+
+The frontend is designed to demonstrate the project's classification workflow in an accessible format.
+
+## 9. Project Structure
 
 ```text
-patient-readmission-risk-classification/
+Patient-Readmission-Risk-Classification/
+│
 ├── README.md
-├── requirements.txt
-├── IDS_mapping.csv
-├── notebooks/
-│   └── patient_risk_classification_colab_studentversion.ipynb
-├── index.html
-├── styles.css
-├── app.js
-├── default_bundle.js
-├── results/
-│   └── student_model_results.json
-└── screenshots/
-    └── (add screenshots here)
+│
+└── patient-readmission-risk-classification-repo/
+    │
+    ├── patient_risk_classification_colab.ipynb
+    │
+    ├── index.html
+    ├── styles.css
+    │
+    └── Supporting JSON model bundle(s)
 ```
 
-## Run the web application
+## 10. How to Run the Project
 
-1. Download or clone this repository.
-2. Open `index.html` in Chrome, Edge or Firefox.
-3. The page opens in demonstration mode with built-in sample data.
-4. To load the student Colab run, click **Upload Colab JSON** and select `results/student_model_results.json`.
-5. Enter patient details or use the sample patient buttons to view the predicted category and class probabilities.
+### Machine Learning Notebook
 
-No Python or Node.js installation is required for the static web demonstration.
+1. Navigate to the project folder.
+2. Open `patient_risk_classification_colab.ipynb`.
+3. Upload or connect the required dataset.
+4. Open the notebook using Google Colab or Jupyter Notebook.
+5. Install the required dependencies if necessary.
+6. Execute the notebook cells sequentially to perform preprocessing, model training and evaluation.
 
-## Publish the website with GitHub Pages (optional)
+### Browser-Based Interface
 
-The website files (`index.html`, `styles.css`, `app.js` and `default_bundle.js`) are in the repository root. Open **Settings → Pages**, choose **Deploy from a branch**, select `main` and `/ (root)`, and save. GitHub will display the public website URL after deployment.
+1. Navigate to the folder containing the website files.
+2. Ensure that `index.html`, `styles.css`, JavaScript files (if applicable) and the required JSON model bundle are available together.
+3. Open `index.html` in a web browser.
+4. Enter the required patient information.
+5. Explore the prediction demonstration.
 
-## Run the machine-learning notebook
+## 11. Limitations
 
-1. Open `notebooks/patient_risk_classification_colab_studentversion.ipynb` in [Google Colab](https://colab.research.google.com/).
-2. Select **Runtime → Run all**.
-3. The notebook downloads the public dataset directly from UCI; the raw CSV is not committed to this repository.
-4. Wait for training and evaluation to finish.
-5. The final notebook cell exports `clinical_model_bundle.json` and, in Google Colab, downloads it to your computer.
-6. Upload that JSON file in the website using **Upload Colab JSON**.
+- The dataset contains historical records collected between 1999 and 2008.
+- The dataset may not represent current healthcare practices or patient populations.
+- Class imbalance affects the model's ability to identify less-represented outcomes.
+- The models demonstrate different performance levels across the three readmission categories.
+- The project has not undergone clinical validation or real-world healthcare deployment.
 
-Install the notebook dependencies locally, if needed:
+## 12. Intended Use
 
-```bash
-pip install -r requirements.txt
-```
+This project is developed strictly for academic learning, experimentation and demonstration of supervised machine learning techniques.
 
-## Dataset and methodology
+It is **not a clinically validated prediction system** and must not be used for medical diagnosis, treatment decisions, discharge planning or patient-care decisions.
 
-**Dataset:** Diabetes 130-US Hospitals for Years 1999–2008, UCI Machine Learning Repository.
+---
 
-The notebook replaces `?` values with missing values, removes expired/hospice discharge records, and keeps one encounter per patient. It uses eight numerical and ten categorical input features. Numerical values are median-imputed and standardised; categorical values are imputed and one-hot encoded. The data is split with stratification using `test_size=0.20` and `random_state=42`.
+**Project Domain:** Machine Learning | Healthcare Data Analytics | Supervised Classification
 
-## Student-run results
-
-The supplied student-run result bundle reports 69,990 unique patients: 41,479 `NO`, 22,226 `>30` and 6,285 `<30`. The test set contains 13,998 records.
-
-| Model | Accuracy | Macro F1 | ROC-AUC (OvR) | `<30` Brier score |
-|---|---:|---:|---:|---:|
-| Dummy (Baseline) | 0.5927 | 0.2481 | 0.5000 | 0.0898 |
-| Logistic Regression | 0.6043 | **0.3228** | 0.6332 | 0.0796 |
-| Random Forest | **0.6045** | 0.3105 | **0.6442** | **0.0795** |
-
-The Random Forest classification report in the supplied run gives `<30` precision, recall and F1-score of 0.0000. It did not predict any `<30` test records. This limitation is important: accuracy alone must not be used to claim reliable early-readmission detection.
-
-## Screenshots
-
-Add screenshots to the `screenshots/` folder and embed them here, for example:
-
-```markdown
-![Patient prediction screen](screenshots/patient-prediction.png)
-```
-
-Suggested screenshots: patient input and prediction; a sample prediction result; notebook model comparison; confusion matrix and calibration plot; feature importance chart.
-
-## Demo
-
-**GitHub repository:** Add the public repository URL here after creating it.
-
-**Optional video:** Add a video URL here if recorded later.
-
-## References
-
-- UCI Machine Learning Repository — Diabetes 130-US Hospitals for Years 1999–2008.
-- scikit-learn documentation — preprocessing, pipelines, Logistic Regression, Random Forest and model evaluation.
+**Repository:** Patient Readmission Risk Classification Using Machine Learning
